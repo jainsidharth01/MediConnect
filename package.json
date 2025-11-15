@@ -1,0 +1,16 @@
+{
+  "name": "prescripto",
+  "version": "1.0.0",
+  "description": "A full-stack doctor appointment application",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend",
+    "admin"
+  ],
+  "scripts": {
+    "install-all": "npm install",
+    "dev": "npm run dev --workspaces",
+    "build": "npm run build --workspaces"
+  }
+}
