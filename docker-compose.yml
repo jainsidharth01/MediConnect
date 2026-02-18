@@ -1,0 +1,51 @@
+version: '3.9'
+
+services:
+  db:
+    image: mongo:6.0
+    container_name: mediconnect-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: prescripto
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build:
+      context: ./MediConnect-master/backend
+      dockerfile: Dockerfile
+    container_name: mediconnect-backend
+    depends_on:
+      - db
+    environment:
+      # Point backend to the mongo container
+      MONGODB_URI: mongodb://db:27017/prescripto
+      MONGODB_DB: prescripto
+      PORT: 4000
+      # Cloudinary/JWT – copy from your backend/.env or set as secrets in your environment
+      CLOUDINARY_NAME: de1nbqbax
+      CLOUDINARY_API_KEY: 555858592736239
+      CLOUDINARY_SECRET_KEY: JDYHuspIaElKQhTpOvbyaibrI3w
+      JWT_SECRET: abcd123
+    ports:
+      - "4000:4000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./MediConnect-master/frontend
+      dockerfile: Dockerfile
+      args:
+        # If you later refactor to use import.meta.env.VITE_* in code, this is available at build-time
+        VITE_BACKEND_URL: http://localhost:4000
+    container_name: mediconnect-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
